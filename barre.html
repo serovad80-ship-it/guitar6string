@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<!-- saved from url=(0041)file:///C:/Users/serov/Desktop/barre.html -->
+<html lang="ru"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<title>Тренажёр баррэ — Клуб «Штрих»</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #1e1e24;
+    color: #f0f0f0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
+    margin: 0;
+  }
+  h2 { margin: 0 0 10px 0; color: #ff5252; }
+  .preset-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 12px;
+    max-width: 1180px;
+  }
+  .btn-preset {
+    background: #2b2b36;
+    color: #f0f0f0;
+    border: 2px solid #444;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: bold;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-preset:hover { border-color: #00e676; }
+  .btn-preset.active {
+    background: #00e676;
+    color: #111;
+    border-color: #00e676;
+  }
+  .controls {
+    margin-bottom: 14px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: #2b2b36;
+    padding: 8px 18px;
+    border-radius: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .btn-act {
+    background: #ff5252;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: bold;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .btn-act:hover { background: #ff7676; }
+  .btn-pause { background: #f39c12; }
+  .btn-pause:hover { background: #f1c40f; }
+  .btn-stop { background: #555; }
+  .btn-stop:hover { background: #777; }
+  .diagram-container {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 16px 20px 24px 20px;
+    max-width: 1180px;
+    width: 100%;
+    box-sizing: border-box;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+  }
+  .chord-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1a1a20;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+    margin-top: 14px;
+    font-family: "Courier New", Courier, monospace;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .chord-big {
+    font-size: 26px;
+    font-weight: bold;
+    color: #00e676;
+  }
+  .seq-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 12px;
+  }
+  .pill {
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: #2b2b36;
+    color: #aaa;
+    font-weight: bold;
+    font-size: 14px;
+    border: 2px solid transparent;
+  }
+  .pill.active {
+    background: #00e676;
+    color: #111;
+    border-color: #00b34a;
+  }
+  .info-bar {
+    font-size: 15px;
+    font-weight: bold;
+    color: #00e676;
+    min-width: 220px;
+    text-align: center;
+  }
+  .barre-bar {
+    fill: #00e676;
+    stroke: #009e40;
+    stroke-width: 2;
+    opacity: 0.9;
+    filter: drop-shadow(0 0 6px rgba(0,230,118,0.6));
+  }
+  .dot-active {
+    fill: #ff5252;
+    stroke: #111;
+    stroke-width: 2;
+  }
+  .dot-open {
+    fill: #ffffff;
+    stroke: #111;
+    stroke-width: 2.5;
+  }
+</style>
+</head>
+<body>
+
+  <h2>Тренажёр аккордов с баррэ (×5 проходок туда-сюда)</h2>
+
+  <div class="preset-bar" id="presetBar">
+    <button class="btn-preset" data-id="1">1) C → 3|C → 8|C</button>
+    <button class="btn-preset" data-id="2">2) A → 5|A</button>
+    <button class="btn-preset" data-id="3">3) D → 5|D</button>
+    <button class="btn-preset" data-id="4">4) 5|A → 3|G → F → 3|G → 5|A</button>
+    <button class="btn-preset active" data-id="5">5) 5|D → 3|A → 1|A# → 3|A → 5|D</button>
+  </div>
+
+  <div class="controls">
+    <button class="btn-act" id="playBtn">▶ Проиграть</button>
+    <button class="btn-act btn-pause" id="pauseBtn">⏸ Пауза</button>
+    <button class="btn-act btn-stop" id="stopBtn">⏹ Стоп</button>
+    <label>Темп (мс на удар): <input type="range" id="speed" min="400" max="2000" step="50" value="1000"> <span id="msVal">1000</span> мс</label>
+    <div class="info-bar" id="status">Остановлено</div>
+  </div>
+
+  <div class="diagram-container">
+    <svg id="fretboard" viewBox="0 0 1120 230" width="100%">
+      <g transform="translate(65, 16)">
+        <g id="frets"><line x1="48" y1="22" x2="48" y2="172" stroke="#111" stroke-width="6"></line><line x1="128" y1="22" x2="128" y2="172" stroke="#888" stroke-width="2.2"></line><line x1="208" y1="22" x2="208" y2="172" stroke="#888" stroke-width="2.2"></line><line x1="288" y1="22" x2="288" y2="172" stroke="#888" stroke-width="2.2"></line><line x1="368" y1="22" x2="368" y2="172" stroke="#888" stroke-width="2.2"></line><line x1="448" y1="22" x2="448" y2="172" stroke="#888" stroke-width="2.2"></line><line x1="528" y1="22" x2="528" y2="172" stroke="#888" stroke-width="2.2"></line><line x1="608" y1="22" x2="608" y2="172" stroke="#888" stroke-width="2.2"></line><line x1="688" y1="22" x2="688" y2="172" stroke="#888" stroke-width="2.2"></line><line x1="768" y1="22" x2="768" y2="172" stroke="#888" stroke-width="2.2"></line><line x1="848" y1="22" x2="848" y2="172" stroke="#888" stroke-width="2.2"></line><line x1="928" y1="22" x2="928" y2="172" stroke="#888" stroke-width="2.2"></line><line x1="1008" y1="22" x2="1008" y2="172" stroke="#888" stroke-width="2.2"></line></g>
+        <g id="inlays"><circle cx="248" cy="97" r="5.5" fill="#ddd"></circle><circle cx="408" cy="97" r="5.5" fill="#ddd"></circle><circle cx="568" cy="97" r="5.5" fill="#ddd"></circle><circle cx="728" cy="97" r="5.5" fill="#ddd"></circle><circle cx="968" cy="67" r="5" fill="#ddd"></circle><circle cx="968" cy="127" r="5" fill="#ddd"></circle></g>
+        <g id="strings" stroke="#555"><line x1="48" y1="22" x2="1008" y2="22" stroke-width="1.2"></line><line x1="48" y1="52" x2="1008" y2="52" stroke-width="1.5"></line><line x1="48" y1="82" x2="1008" y2="82" stroke-width="1.8"></line><line x1="48" y1="112" x2="1008" y2="112" stroke-width="2.2"></line><line x1="48" y1="142" x2="1008" y2="142" stroke-width="2.6"></line><line x1="48" y1="172" x2="1008" y2="172" stroke-width="3.2"></line></g>
+        <g id="fret-labels"><text x="22" y="198" fill="#333" font-size="12" font-weight="bold" text-anchor="middle">0</text><text x="88" y="198" fill="#333" font-size="12" font-weight="bold" text-anchor="middle">1</text><text x="168" y="198" fill="#333" font-size="12" font-weight="bold" text-anchor="middle">2</text><text x="248" y="198" fill="#333" font-size="12" font-weight="bold" text-anchor="middle">3</text><text x="328" y="198" fill="#333" font-size="12" font-weight="bold" text-anchor="middle">4</text><text x="408" y="198" fill="#333" font-size="12" font-weight="bold" text-anchor="middle">5</text><text x="488" y="198" fill="#333" font-size="12" font-weight="bold" text-anchor="middle">6</text><text x="568" y="198" fill="#333" font-size="12" font-weight="bold" text-anchor="middle">7</text><text x="648" y="198" fill="#333" font-size="12" font-weight="bold" text-anchor="middle">8</text><text x="728" y="198" fill="#333" font-size="12" font-weight="bold" text-anchor="middle">9</text><text x="808" y="198" fill="#333" font-size="12" font-weight="bold" text-anchor="middle">10</text><text x="888" y="198" fill="#333" font-size="12" font-weight="bold" text-anchor="middle">11</text><text x="968" y="198" fill="#333" font-size="12" font-weight="bold" text-anchor="middle">12</text></g>
+        <g id="string-labels" fill="#333" font-weight="bold" font-size="12"><text x="-42" y="26">1 (e)</text><text x="-42" y="56">2 (B)</text><text x="-42" y="86">3 (G)</text><text x="-42" y="116">4 (D)</text><text x="-42" y="146">5 (A)</text><text x="-42" y="176">6 (E)</text></g>
+        <g id="chord-layer"><rect x="237" y="11" width="22" height="142" rx="11" class="barre-bar"></rect><circle cx="408" cy="52" r="10" class="dot-active"></circle><text x="408" y="56" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">5</text><circle cx="408" cy="82" r="10" class="dot-active"></circle><text x="408" y="86" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">5</text><circle cx="408" cy="112" r="10" class="dot-active"></circle><text x="408" y="116" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">5</text><text x="22" y="177" fill="#d63031" font-size="16" font-weight="bold" text-anchor="middle">✕</text></g>
+      </g>
+    </svg>
+
+    <div class="chord-banner">
+      <div>Аккорд: <span class="chord-big" id="chordName">3|C (позиция 3|A, форма A на 3 ладу)</span></div>
+      <div>Проходка: <span id="passCounter" style="color:#ffd54f;font-weight:bold;">2 / 5</span></div>
+      <div>Шаг: <span id="stepCounter" style="color:#74b9ff;font-weight:bold;">9 / 25</span></div>
+    </div>
+
+    <div class="seq-pills" id="seqPills"><div class="pill" id="pill-0">5|D</div><div class="pill" id="pill-1">3|A</div><div class="pill" id="pill-2">1|A#</div><div class="pill" id="pill-3">3|A</div><div class="pill" id="pill-4">5|D</div></div>
+  </div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs, text) => {
+  const node = document.createElementNS(NS, tag);
+  for (const k in attrs) node.setAttribute(k, attrs[k]);
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+
+// Схема аккордов: frets[0..5] = струны [1(e), 2(B), 3(G), 4(D), 5(A), 6(E)] (-1 = глушить)
+// barre: { fret, fromString, toString } (1..6)
+const CHORDS = {
+  "C": {
+    label: "C (открытый)",
+    frets: [0, 1, 0, 2, 3, -1],
+    barre: null
+  },
+  "3|C": {
+    label: "3|C (форма A на 3 ладу)",
+    frets: [3, 5, 5, 5, 3, -1],
+    barre: { fret: 3, from: 1, to: 5 }
+  },
+  "8|C": {
+    label: "8|C (форма E на 8 ладу)",
+    frets: [8, 8, 9, 10, 10, 8],
+    barre: { fret: 8, from: 1, to: 6 }
+  },
+  "A": {
+    label: "A (открытый)",
+    frets: [0, 2, 2, 2, 0, -1],
+    barre: null
+  },
+  "5|A": {
+    label: "5|A (форма E на 5 ладу)",
+    frets: [5, 5, 6, 7, 7, 5],
+    barre: { fret: 5, from: 1, to: 6 }
+  },
+  "3|G": {
+    label: "3|G (форма E на 3 ладу)",
+    frets: [3, 3, 4, 5, 5, 3],
+    barre: { fret: 3, from: 1, to: 6 }
+  },
+  "F": {
+    label: "F (форма E на 1 ладу)",
+    frets: [1, 1, 2, 3, 3, 1],
+    barre: { fret: 1, from: 1, to: 6 }
+  },
+  "D": {
+    label: "D (открытый)",
+    frets: [2, 3, 2, 0, -1, -1],
+    barre: null
+  },
+  "5|D": {
+    label: "5|D (форма A на 5 ладу)",
+    frets: [5, 7, 7, 7, 5, -1],
+    barre: { fret: 5, from: 1, to: 5 }
+  },
+  "3|A": {
+    label: "3|C (позиция 3|A, форма A на 3 ладу)",
+    frets: [3, 5, 5, 5, 3, -1],
+    barre: { fret: 3, from: 1, to: 5 }
+  },
+  "1|A#": {
+    label: "1|A# (форма A на 1 ладу)",
+    frets: [1, 3, 3, 3, 1, -1],
+    barre: { fret: 1, from: 1, to: 5 }
+  }
+};
+
+// Проходка "туда и сюда" без дублирования крайней ноты
+const buildRoundTrip = (seq) => {
+  const rev = seq.slice(0, -1).reverse();
+  return seq.concat(rev);
+};
+
+const PRESETS = {
+  1: { name: "C → 3|C → 8|C", base: ["C", "3|C", "8|C"] },
+  2: { name: "A → 5|A", base: ["A", "5|A"] },
+  3: { name: "D → 5|D", base: ["D", "5|D"] },
+  4: { name: "5|A → 3|G → F → 3|G → 5|A", base: ["5|A", "3|G", "F", "3|G", "5|A"] },
+  5: { name: "5|D → 3|A → 1|A# → 3|A → 5|D", base: ["5|D", "3|A", "1|A#", "3|A", "5|D"] }
+};
+
+// Для 4 и 5 последовательность уже записана туда-сюда, поэтому берём её напрямую;
+// для 1, 2, 3 строим "туда-сюда" автоматически.
+const getCycle = (id) => {
+  if (id === 4 || id === 5) return PRESETS[id].base;
+  return buildRoundTrip(PRESETS[id].base);
+};
+
+const NUM_FRETS = 12;
+const FRET_W = 80;
+const START_X = 48;
+const getFretX = (f) => f === 0 ? 22 : START_X + (f - 0.5) * FRET_W;
+const getStringY = (s) => 22 + (s - 1) * 30;
+
+// Отрисовка грифа на 12 ладов
+(() => {
+  const fretsG = document.getElementById("frets");
+  const inlaysG = document.getElementById("inlays");
+  const stringsG = document.getElementById("strings");
+  const fLabelsG = document.getElementById("fret-labels");
+  const sLabelsG = document.getElementById("string-labels");
+
+  for (let i = 0; i <= NUM_FRETS; i++) {
+    const x = START_X + i * FRET_W;
+    fretsG.appendChild(el("line", {
+      x1: x, y1: 22, x2: x, y2: 172,
+      stroke: i === 0 ? "#111" : "#888",
+      "stroke-width": i === 0 ? 6 : 2.2
+    }));
+    fLabelsG.appendChild(el("text", {
+      x: getFretX(i), y: 198,
+      fill: "#333", "font-size": 12, "font-weight": "bold", "text-anchor": "middle"
+    }, i === 0 ? "0" : `${i}`));
+  }
+
+  [3, 5, 7, 9].forEach(f => inlaysG.appendChild(el("circle", { cx: getFretX(f), cy: 97, r: 5.5, fill: "#ddd" })));
+  inlaysG.appendChild(el("circle", { cx: getFretX(12), cy: 67, r: 5, fill: "#ddd" }));
+  inlaysG.appendChild(el("circle", { cx: getFretX(12), cy: 127, r: 5, fill: "#ddd" }));
+
+  const sNames = ["1 (e)", "2 (B)", "3 (G)", "4 (D)", "5 (A)", "6 (E)"];
+  const sWidths = [1.2, 1.5, 1.8, 2.2, 2.6, 3.2];
+  for (let s = 1; s <= 6; s++) {
+    const y = getStringY(s);
+    stringsG.appendChild(el("line", { x1: START_X, y1: y, x2: START_X + NUM_FRETS * FRET_W, y2: y, "stroke-width": sWidths[s - 1] }));
+    sLabelsG.appendChild(el("text", { x: -42, y: y + 4 }, sNames[s - 1]));
+  }
+})();
+
+// Web Audio API синтезатор (из прошлых тренажёров)
+const openFreqs = [329.63, 246.94, 196.00, 146.83, 110.00, 82.41];
+let actx = null;
+function playStrum(frets) {
+  if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+  if (actx.state === "suspended") actx.resume();
+
+  // Лёгкий бой сверху вниз (от 6-й струны к 1-й)
+  let delay = 0;
+  for (let s = 6; s >= 1; s--) {
+    const f = frets[s - 1];
+    if (f < 0) continue;
+    const freq = openFreqs[s - 1] * Math.pow(2, f / 12);
+    const start = actx.currentTime + delay;
+    const dur = 0.9;
+
+    const osc1 = actx.createOscillator(), osc2 = actx.createOscillator();
+    osc1.type = "triangle"; osc1.frequency.setValueAtTime(freq, start);
+    osc2.type = "sawtooth"; osc2.frequency.setValueAtTime(freq * 2, start);
+
+    const filter = actx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(2600, start);
+    filter.frequency.exponentialRampToValueAtTime(320, start + dur);
+
+    const gain = actx.createGain(), osc2Gain = actx.createGain();
+    osc2Gain.gain.setValueAtTime(0.16, start);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(0.22, start + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+
+    osc1.connect(gain); osc2.connect(osc2Gain); osc2Gain.connect(gain);
+    gain.connect(filter); filter.connect(actx.destination);
+    osc1.start(start); osc2.start(start);
+    osc1.stop(start + dur); osc2.stop(start + dur);
+    delay += 0.032;
+  }
+}
+
+function drawChord(chordKey) {
+  const layer = document.getElementById("chord-layer");
+  layer.innerHTML = "";
+  const chord = CHORDS[chordKey];
+  if (!chord) return;
+
+  document.getElementById("chordName").textContent = chord.label;
+
+  // Отрисовка баррэ
+  if (chord.barre) {
+    const bx = getFretX(chord.barre.fret) - 11;
+    const y1 = getStringY(chord.barre.from) - 11;
+    const y2 = getStringY(chord.barre.to) + 11;
+    layer.appendChild(el("rect", {
+      x: bx, y: y1, width: 22, height: y2 - y1, rx: 11, class: "barre-bar"
+    }));
+  }
+
+  // Ноты и глушение
+  chord.frets.forEach((f, idx) => {
+    const s = idx + 1;
+    const cy = getStringY(s);
+    if (f === -1) {
+      layer.appendChild(el("text", {
+        x: 22, y: cy + 5, fill: "#d63031", "font-size": 16, "font-weight": "bold", "text-anchor": "middle"
+      }, "✕"));
+    } else if (f === 0) {
+      layer.appendChild(el("circle", { cx: 22, cy, r: 8, class: "dot-open" }));
+    } else {
+      const cx = getFretX(f);
+      // Если не закрыто баррэ на этом же ладу — рисуем красную точку
+      if (!chord.barre || f !== chord.barre.fret) {
+        layer.appendChild(el("circle", { cx, cy, r: 10, class: "dot-active" }));
+        layer.appendChild(el("text", {
+          x: cx, y: cy + 4, fill: "#fff", "font-size": 11, "font-weight": "bold", "text-anchor": "middle"
+        }, f));
+      }
+    }
+  });
+}
+
+let currentPresetId = 1;
+let sequence = [];
+let stepIdx = 0;
+let playing = false;
+let paused = false;
+let timer = null;
+
+function renderPills() {
+  const wrap = document.getElementById("seqPills");
+  wrap.innerHTML = "";
+  const cycle = getCycle(currentPresetId);
+  cycle.forEach((ch, idx) => {
+    const div = document.createElement("div");
+    div.className = "pill";
+    div.id = `pill-${idx}`;
+    div.textContent = ch;
+    wrap.appendChild(div);
+  });
+}
+
+function loadPreset(id) {
+  stop();
+  currentPresetId = id;
+  document.querySelectorAll(".btn-preset").forEach(b => b.classList.toggle("active", Number(b.dataset.id) === id));
+  const cycle = getCycle(id);
+  sequence = [];
+  for (let p = 0; p < 5; p++) {
+    cycle.forEach((ch, i) => sequence.push({ chord: ch, pass: p + 1, cycleIdx: i }));
+  }
+  renderPills();
+  drawChord(cycle[0]);
+  document.getElementById("passCounter").textContent = "0 / 5";
+  document.getElementById("stepCounter").textContent = `0 / ${sequence.length}`;
+  document.getElementById("status").textContent = "Готово к старту";
+}
+
+function tick() {
+  if (stepIdx >= sequence.length) {
+    stop();
+    document.getElementById("status").textContent = "Готово! 5 проходок выполнено!";
+    return;
+  }
+
+  const item = sequence[stepIdx];
+  drawChord(item.chord);
+  playStrum(CHORDS[item.chord].frets);
+
+  document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+  document.getElementById(`pill-${item.cycleIdx}`)?.classList.add("active");
+
+  document.getElementById("passCounter").textContent = `${item.pass} / 5`;
+  document.getElementById("stepCounter").textContent = `${stepIdx + 1} / ${sequence.length}`;
+  document.getElementById("status").textContent = `Играем: ${item.chord}`;
+
+  stepIdx++;
+  timer = setTimeout(tick, Number(document.getElementById("speed").value));
+}
+
+function stop() {
+  clearTimeout(timer);
+  timer = null;
+  playing = false;
+  paused = false;
+  stepIdx = 0;
+  document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+  document.getElementById("status").textContent = "Остановлено";
+}
+
+document.querySelectorAll(".btn-preset").forEach(btn => {
+  btn.onclick = () => loadPreset(Number(btn.dataset.id));
+});
+
+document.getElementById("playBtn").onclick = () => {
+  if (playing && !paused) return;
+  playing = true;
+  paused = false;
+  tick();
+};
+
+document.getElementById("pauseBtn").onclick = () => {
+  if (!playing || paused) return;
+  clearTimeout(timer);
+  timer = null;
+  paused = true;
+  document.getElementById("status").textContent = "Пауза";
+};
+
+document.getElementById("stopBtn").onclick = stop;
+document.getElementById("speed").oninput = (e) => {
+  document.getElementById("msVal").textContent = e.target.value;
+};
+
+loadPreset(1);
+</script>
+
+</body></html>
